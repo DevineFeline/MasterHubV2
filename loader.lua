@@ -1,6 +1,6 @@
 local CONFIG = {
     VERSION      = "1.0.0",
-    BASE         = "https://raw.githubusercontent.com/YOU/REPO/main",
+    BASE         = "https://raw.githubusercontent.com/DevineFeline/MasterHubV2/main",
     VERSION_URL  = ".../version.json",
     PAYLOAD_URL  = ".../payload.lua",
     AUTH_URL     = ".../auth_keyless.lua",  -- flip to auth_keyed.lua later
