@@ -1,14 +1,20 @@
 local CONFIG = {
-    VERSION     = "1.0.0",
-    BASE_RAW    = "https://raw.githubusercontent.com/DevineFeline/MasterHubV2/main",
-    VERSION_URL = ".../version.json",  -- fill with BASE + /version.json
-    AUTH_URL    = ".../auth_keyless.lua",
-    PAYLOAD_URL = ".../payload.lua",
+    VERSION = "1.0.0",
+    REPO    = "DevineFeline/MasterHubv2",
+    BRANCH  = "main",
 }
+CONFIG.BASE        = "https://raw.githubusercontent.com/" .. CONFIG.REPO .. "/" .. CONFIG.BRANCH
+CONFIG.VERSION_URL = CONFIG.BASE .. "/version.json"
+CONFIG.AUTH_URL    = CONFIG.BASE .. "/auth_keyless.lua"
+CONFIG.PAYLOAD_URL = CONFIG.BASE .. "/payload.lua"
 
 local HttpService = game:GetService("HttpService")
 
 local function http_get(url)
+    if string.sub(url, 1, 8) ~= "https://" then
+        return nil, "url missing https://"
+    end
+
     local ok, result = pcall(function()
         local req = (syn and syn.request) or (http and http.request) or request
         if req then
@@ -17,7 +23,11 @@ local function http_get(url)
         end
         return game:HttpGet(url)
     end)
+
     if not ok then return nil, tostring(result) end
+    if type(result) ~= "string" or result == "" then
+        return nil, "empty response"
+    end
     return result, nil
 end
 
@@ -54,13 +64,13 @@ end
 
 local auth_body, auth_err = http_get(CONFIG.AUTH_URL)
 if not auth_body then
-    warn("[loader] auth module fetch failed: " .. tostring(auth_err))
+    warn("[loader] auth fetch failed: " .. tostring(auth_err))
     return
 end
 
 local auth_fn = loadstring(auth_body)
 if not auth_fn then
-    warn("[loader] auth module failed to compile")
+    warn("[loader] auth failed to compile")
     return
 end
 
